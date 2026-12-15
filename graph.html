@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surah connection graph</title>
+<meta name="claude:i18n-title" content="gTitle">
+<meta name="claude:search" content="A dark force-directed network graph of the surahs of the Quran, linked wherever two surahs share a repeated phrase (mutashabihat). Drag, zoom and hover to see a surah's neighbours, then pick a link to read the shared phrases and jump to the ayat. A root-word filter narrows it to ayat built on one Arabic root. Looks like a note-taking app's knowledge graph view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14151b;--panel:#1c1e27;--ink:#e6e7ee;--mute:#9196a8;--line:#2c2f3c;--gold:#e0b43a;--mk:#a3a8bb;--md:#6fa8dc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;padding:12px max(2vw,16px);border-bottom:1px solid var(--line)}
+h1{font:700 clamp(24px,3vw,34px)/1.05 Outfit,sans-serif;margin:0 auto 0 0}
+h1 small{display:block;font:400 13px Inter;color:var(--mute);margin-top:4px}
+label{display:grid;gap:3px;font-size:12px;color:var(--mute)}
+select,input{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+#find{width:11em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:var(--gold)}
+.back{min-height:44px;display:inline-flex;align-items:center}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+#g{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#g:active{cursor:grabbing}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:18px}
+aside h2{font:600 24px/1.1 Outfit,sans-serif;margin:0}
+aside .ar{font:26px "Amiri Quran",serif}
+aside p{color:var(--mute);margin:6px 0 14px}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.cn{display:grid;gap:4px}
+.cn button{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:14px Inter;text-align:left;cursor:pointer}
+.cn button:hover,.cn button.on{border-color:var(--gold)}
+.cn b{color:var(--gold);font-weight:600}
+.ps{margin-top:16px;display:grid;gap:12px}
+.ps h3{font:600 17px Outfit;margin:0}
+.ps div{border-top:1px solid var(--line);padding-top:10px}
+.ps q{display:block;font:21px/1.7 "Amiri Quran",serif;direction:rtl;text-align:right;quotes:none}
+.ps a{display:inline-block;margin:2px 4px 0 0;font-size:13px;padding:1px 7px;border:1px solid var(--line);border-radius:6px;text-decoration:none}
+text{font:500 11px Inter,sans-serif;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+button{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.tw{display:flex;gap:6px}
+#root{width:min(20em,70vw);font-family:"Amiri Quran",Inter,serif}
+.gb{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:600;white-space:nowrap}
+dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0 20px 20px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);overflow-x:hidden}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+.dh{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:16px 0 8px;z-index:1}
+.dh h2{font:700 26px Outfit,sans-serif;margin:0}
+#rq{width:100%}
+.rnote{color:var(--mute);font-size:14px;margin:8px 0 0}
+.lt{margin-top:16px}
+.lt h3{font:28px "Amiri Quran",serif;margin:0 0 6px;padding-bottom:4px;border-bottom:2px solid var(--gold);text-align:right}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;direction:rtl}
+.rchips button{font:20px/1 "Amiri Quran",serif;padding:6px 12px;display:grid;gap:4px;justify-items:center;border-radius:12px;max-width:14em;min-height:36px}
+.rchips button small{font:12px Inter;color:var(--mute);margin-right:4px}
+.rchips button em{font:12px/1.3 Inter,sans-serif;font-style:normal;color:var(--mute);direction:ltr;text-align:center}
+.rchips button.on{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.rchips button.on em,.rchips button.on small{color:#1a1300}
+.rinfo{border:1px solid var(--gold);border-radius:8px;padding:10px 12px;margin-bottom:14px}
+.rinfo b{font:22px "Amiri Quran",serif}
+@media(max-width:760px){body{overflow:auto;height:auto}.main{grid-template-columns:minmax(0,1fr);grid-template-rows:70vh auto}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+<h1><span data-t="gH1">Surah connection graph</span><small data-t="gSub">Two surahs are linked when they share a repeated phrase. Thicker links share more.</small></h1>
+<label for="maxAy"><span data-t="phraseIn">Phrase appears in</span><select id="maxAy"><option value="999" data-t="pAny">any number of ayat</option><option value="2" data-t="p2">exactly 2 ayat (pairs)</option><option value="3" data-t="p3">up to 3 ayat</option><option value="5" data-t="p5">up to 5 ayat</option><option value="10" data-t="p10">up to 10 ayat</option></select></label>
+<label for="minW"><span data-t="showLinks">Show links with</span><select id="minW"><option value="1" data-t="w1">1+ shared phrase</option><option value="2" data-t="w2">2+ shared phrases</option><option value="3" data-t="w3">3+ shared phrases</option><option value="5" data-t="w5">5+ shared phrases</option><option value="10" data-t="w10">10+ shared phrases</option></select></label>
+<label for="root"><span data-t="rootWord">Root word</span><span class="tw"><input id="root" list="roots" data-tp="rootPh" placeholder="e.g. ب ح ر, bHr or sea" autocomplete="off" dir="auto"><button id="rclr" type="button" data-ta="rootClr" aria-label="Clear root word">×</button><button id="rbrowse" type="button" class="gb" data-t="rootBrowse">Browse roots</button></span></label>
+<datalist id="roots"></datalist>
+<label for="find"><span data-t="findSurah">Find surah</span><input id="find" data-tp="findPh" placeholder="Yusuf or 12" autocomplete="off"></label>
+<a class="back" href="index.html" data-t="back">Back to the list</a>
+</header>
+<div class="main">
+<svg id="g" data-ta="gH1" aria-label="Surah connection graph"></svg>
+<aside id="side"></aside>
+</div>
+<dialog id="rdlg" aria-labelledby="rdlgT">
+<div class="dh"><h2 id="rdlgT" data-t="rDlgT">Browse root words</h2><button id="rdlgX" type="button" data-ta="close" aria-label="Close">×</button></div>
+<label for="rq"><span data-t="rSearch">Search roots by Arabic letters, Latin code (bHr) or English meaning (sea)</span><input id="rq" placeholder="ب ح ر" autocomplete="off" dir="auto"></label>
+<p class="rnote" data-t="gRNote">Each root shows how many mutashabihat ayat contain a word built from it, and its most common English meanings in the Quran.com word-by-word translation.</p>
+<div id="rtree"></div>
+</dialog>
+<script src="i18n.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const {T,N,G}=I18N;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sn=k=>+k.split(':')[0];
+const aid=k=>'a'+k.replace(':','-');
+let st={maxAy:999,minW:3,sel:0,pair:0,root:""};
+try{Object.assign(st,JSON.parse(localStorage.getItem('mtshg')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mtshg',JSON.stringify(st))}catch(e){}};
+$('maxAy').value=st.maxAy;$('minW').value=st.minW;
+const svg=d3.select('#g'),root=svg.append('g'),gL=root.append('g'),gN=root.append('g');
+let zk=1;
+svg.call(d3.zoom().scaleExtent([0.2,6]).on('zoom',e=>{root.attr('transform',e.transform);zk=e.transform.k;labels()}));
+let nodes=[],links=[],adj=new Map(),sim,lineSel,nodeSel,hover=0,allowK=null;
+const rAyat=r=>new Set(r[2].map(x=>Math.floor(x/1000)));
+const rLabel=r=>`${r[1]} · ${r[0]} · ${r[3]||''} (${rAyat(r).size})`;
+const rFind=v=>{v=v.trim();if(!v)return null;const n=v.replace(/\s+/g,'');return D.r.find(r=>rLabel(r)===v||r[0].replace(/\s/g,'')===n||r[1]===v)||D.r.filter(r=>(r[3]||'').split(', ').includes(v.toLowerCase())).sort((a,b)=>rAyat(b).size-rAyat(a).size)[0]||null};
+const curRoot=()=>st.root?D.r.find(r=>r[0]===st.root)||null:null;
+$('roots').innerHTML=D.r.map(r=>`<option value="${esc(rLabel(r))}"></option>`).join('');
+if(curRoot())$('root').value=rLabel(curRoot());else st.root='';
+const pos=new Map();
+function build(){
+  const ayCount={},pairs=new Map(),r=curRoot();
+  allowK=r?new Set([...rAyat(r)].map(i=>D.a[i][0])):null;
+  for(const [id,p] of Object.entries(D.p)){
+    if(p[1]>st.maxAy)continue;
+    const keys=allowK?p[3].filter(k=>allowK.has(k)):p[3];if(!keys.length)continue;
+    const ss=[...new Set(keys.map(sn))].sort((a,b)=>a-b);
+    keys.forEach(k=>{(ayCount[sn(k)]=ayCount[sn(k)]||new Set()).add(k)});
+    for(let i=0;i<ss.length;i++)for(let j=i+1;j<ss.length;j++){const key=ss[i]+'-'+ss[j];(pairs.get(key)||pairs.set(key,[]).get(key)).push(+id)}
+  }
+  links=[...pairs].filter(([,v])=>v.length>=st.minW).map(([k,v])=>{const [a,b]=k.split('-').map(Number);return{source:a,target:b,ids:v,w:v.length}});
+  const used=new Set(links.flatMap(l=>[l.source,l.target]));
+  if(allowK)Object.keys(ayCount).forEach(s=>used.add(+s));
+  nodes=[...used].sort((a,b)=>a-b).map(s=>{const o={id:s,n:ayCount[s]?ayCount[s].size:0},p=pos.get(s);if(p){o.x=p.x;o.y=p.y}return o});
+  adj=new Map(nodes.map(n=>[n.id,new Map()]));
+  links.forEach(l=>{adj.get(l.source).set(l.target,l);adj.get(l.target).set(l.source,l)});
+}
+const r=n=>3+Math.sqrt(n.n)*0.9;
+const col=n=>D.s[n.id][2]==='Madani'?'var(--md)':'var(--mk)';
+function draw(){
+  build();
+  const el=$('g'),W=el.clientWidth,H=el.clientHeight;
+  if(sim)sim.stop();
+  const maxW=d3.max(links,l=>l.w)||1;
+  lineSel=gL.selectAll('line').data(links,l=>l.source+'-'+l.target).join('line').attr('stroke','#5a5f75').attr('stroke-width',l=>0.5+2.5*Math.sqrt(l.w/maxW));
+  nodeSel=gN.selectAll('g.n').data(nodes,n=>n.id).join(en=>{const g=en.append('g').attr('class','n').style('cursor','pointer');g.append('circle');g.append('text').attr('text-anchor','middle');return g});
+  nodeSel.select('circle').attr('r',r).attr('fill',col).attr('stroke','var(--bg)').attr('stroke-width',1.5);
+  nodeSel.select('text').attr('dy',n=>r(n)+13).text(n=>D.s[n.id][0]);
+  nodeSel.on('mouseenter',(e,n)=>{hover=n.id;paint()}).on('mouseleave',()=>{hover=0;paint()}).on('click',(e,n)=>{e.stopPropagation();select(n.id)});
+  nodeSel.call(d3.drag().on('start',(e,n)=>{if(!e.active)sim.alphaTarget(0.25).restart();n.fx=n.x;n.fy=n.y}).on('drag',(e,n)=>{n.fx=e.x;n.fy=e.y}).on('end',(e,n)=>{if(!e.active)sim.alphaTarget(0);n.fx=null;n.fy=null}));
+  sim=d3.forceSimulation(nodes)
+    .force('link',d3.forceLink(links).id(n=>n.id).distance(l=>140-80*Math.sqrt(l.w/maxW)).strength(l=>0.05+0.5*Math.sqrt(l.w/maxW)))
+    .force('charge',d3.forceManyBody().strength(-260))
+    .force('center',d3.forceCenter(W/2,H/2))
+    .force('x',d3.forceX(W/2).strength(0.04)).force('y',d3.forceY(H/2).strength(0.04))
+    .force('col',d3.forceCollide(n=>r(n)+3))
+    .on('tick',()=>{lineSel.attr('x1',l=>l.source.x).attr('y1',l=>l.source.y).attr('x2',l=>l.target.x).attr('y2',l=>l.target.y);nodeSel.attr('transform',n=>`translate(${n.x},${n.y})`);nodes.forEach(n=>pos.set(n.id,{x:n.x,y:n.y}))});
+  if(st.sel&&!adj.has(st.sel)){st.sel=0;st.pair=0}
+  paint();panel();
+}
+function labels(){if(!nodeSel)return;const f=hover||st.sel,top=new Set(f?[...adj.get(f)].sort((a,b)=>b[1].w-a[1].w).slice(0,8).map(x=>x[0]):[]);nodeSel.select('text').attr('opacity',n=>{if(f)return n.id===f||top.has(n.id)||(zk>1.8&&adj.get(f).has(n.id))?1:0;return zk>1.6||n.n>=40||nodes.length<=30?1:0})}
+function paint(){
+  const f=hover||st.sel;
+  nodeSel.attr('opacity',n=>!f||n.id===f||adj.get(f)?.has(n.id)?1:0.15);
+  nodeSel.select('circle').attr('stroke',n=>n.id===st.sel?'var(--gold)':'var(--bg)').attr('stroke-width',n=>n.id===st.sel?3:1.5);
+  lineSel.attr('stroke',l=>f&&(l.source.id===f||l.target.id===f)?'var(--gold)':'#5a5f75').attr('stroke-opacity',l=>!f?0.45:(l.source.id===f||l.target.id===f)?0.9:0.05);
+  labels();
+}
+function select(id){st.sel=id;st.pair=0;save();paint();panel()}
+svg.on('click',()=>{if(st.sel){st.sel=0;st.pair=0;save();paint();panel()}});
+function panel(){
+  const s=st.sel,cr=curRoot(),ri=cr?`<div class="rinfo"><b>${esc(cr[0])}</b> ${esc(cr[1])} · ${esc(cr[3]||'')}<br><span style="color:var(--mute);font-size:13px">${esc(T('rInfo',{a:allowK.size,s:nodes.length,l:links.length}))}</span></div>`:'';
+  if(!s){$('side').innerHTML=ri+`<div class="key"><span><i style="background:var(--mk)"></i>${T('Makki')}</span><span><i style="background:var(--md)"></i>${T('Madani')}</span></div><h2>${esc(T('gCount',{s:nodes.length,l:links.length.toLocaleString()}))}</h2><p>${esc(T('gHelp'))}</p><p>${esc(T('gPartial'))}</p>`;return}
+  const nb=[...adj.get(s)].sort((a,b)=>b[1].w-a[1].w);
+  const n=nodes.find(x=>x.id===s);
+  let h=ri+`<div class="key"><span><i style="background:${col(n)}"></i>${T(D.s[s][2])}</span><span>${N('ayat',D.s[s][3])}</span></div><h2>${s}. ${esc(D.s[s][0])}</h2><div class="ar">${esc(D.s[s][1])}</div><p>${esc(T('gNode',{n:n.n,m:nb.length}))}</p><div class="cn">`;
+  h+=nb.map(([t,l])=>`<button type="button" data-t="${t}" class="${st.pair===t?'on':''}"><span>${t}. ${esc(D.s[t][0])}</span><b>${l.w}</b></button>`).join('')+'</div>';
+  if(st.pair&&adj.get(s).has(st.pair)){
+    const l=adj.get(s).get(st.pair),t=st.pair;
+    h+=`<div class="ps"><h3>${esc(N('gPair',l.w,{a:D.s[s][0],b:D.s[t][0]}))}</h3>`+l.ids.map(id=>{const p=D.p[id],ks=p[3].filter(k=>(sn(k)===s||sn(k)===t)&&(!allowK||allowK.has(k)));return `<div><q>${esc(p[0])}</q>${ks.map(k=>`<a href="index.html#${aid(k)}">${esc(k)}</a>`).join('')}${p[1]>ks.length?`<span style="color:var(--mute);font-size:13px">${esc(T('elsewhere',{n:p[1]-ks.length}))}</span>`:''}</div>`}).join('')+'</div>';
+  }
+  $('side').innerHTML=h;
+}
+$('side').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;st.pair=+b.dataset.t;save();panel();$('side').querySelector('.ps')?.scrollIntoView({behavior:'smooth'})});
+$('side').addEventListener('mouseover',e=>{const b=e.target.closest('button[data-t]');hover=b?+b.dataset.t:0;if(b){paint()}});
+$('side').addEventListener('mouseleave',()=>{hover=0;paint()});
+for(const id of ['maxAy','minW'])$(id).addEventListener('change',e=>{st[id]=+e.target.value;save();draw()});
+$('find').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().toLowerCase();const s=/^\d+$/.test(v)?+v:+Object.keys(D.s).find(k=>D.s[k][0].toLowerCase().includes(v));if(s&&adj.has(s))select(s);else I18N.say(T('noSurah',{v:e.target.value}))});
+function setRoot(r){if(r&&!st.root){st.minWPrev=st.minW;st.minW=1}else if(!r&&st.root){st.minW=st.minWPrev||3;delete st.minWPrev}$('minW').value=st.minW;st.root=r?r[0]:'';$('root').value=r?rLabel(r):'';st.pair=0;save();draw()}
+$('root').addEventListener('change',()=>{const v=$('root').value;if(!v.trim())return setRoot(null);const r=rFind(v);if(r)setRoot(r)});
+$('root').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=rFind($('root').value);if(r)setRoot(r);else if($('root').value.trim())I18N.say(T('noRoot',{v:$('root').value}))}});
+$('rclr').addEventListener('click',()=>setRoot(null));
+function rtree(){
+  const q=$('rq').value.trim(),qa=q.replace(/\s/g,''),cur=curRoot(),by=new Map();
+  D.r.filter(r=>!q||r[0].replace(/\s/g,'').includes(qa)||r[1].includes(q)||r[1].toLowerCase()===q.toLowerCase()||/[a-z]/i.test(q)&&new RegExp('\\b'+q.toLowerCase().replace(/[^a-z' ]/g,'')+'\\b').test((r[3]||'').toLowerCase())).forEach(r=>{const l=r[0][0];(by.get(l)||by.set(l,[]).get(l)).push(r)});
+  $('rtree').innerHTML=[...by].map(([l,rs])=>`<section class="lt"><h3>${esc(l)}</h3><div class="rchips">${rs.map(r=>`<button type="button" data-r="${esc(r[0])}" class="${cur===r?'on':''}" title="${esc(r[1])}"><span>${esc(r[0])}<small>${rAyat(r).size}</small></span><em>${esc(r[3]||'')}</em></button>`).join('')}</div></section>`).join('')||`<p class="rnote">${esc(T('rNone'))}</p>`;
+}
+$('rbrowse').addEventListener('click',()=>{$('rq').value='';rtree();$('rdlg').showModal()});
+$('rdlgX').addEventListener('click',()=>$('rdlg').close());
+$('rdlg').addEventListener('click',e=>{if(e.target===$('rdlg'))$('rdlg').close()});
+$('rq').addEventListener('input',rtree);
+$('rtree').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;setRoot(D.r.find(r=>r[0]===b.dataset.r));$('rdlg').close()});
+const ro=new ResizeObserver(()=>{if(sim){const el=$('g');sim.force('center',d3.forceCenter(el.clientWidth/2,el.clientHeight/2)).alpha(0.1).restart()}});
+ro.observe($('g'));
+I18N.onChange(panel);
+draw();
+}
+</script>
+</body>
+</html>

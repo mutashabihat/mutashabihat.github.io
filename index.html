@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutashabihat by juzuk</title>
+<meta name="claude:i18n-title" content="lTitle">
+<meta name="claude:search" content="A browsable list of Quran ayat that share repeated or near-identical phrases (mutashabihat lafzi), grouped by juzuk and then by surah. Each ayah shows its Arabic text with the shared phrase highlighted and links to the other ayat where it appears. Filters narrow the list by topic and by how often a phrase repeats, and a companion graph shows how surahs connect. A hifz revision aid, like a mutashabihat index.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1226);--ink:light-dark(#12172b,#e8ebf5);--mute:light-dark(#5b6280,#9aa2c0);--line:light-dark(#e3e6f0,#252c4a);--band:#1d3aa8;--bandk:#ffffff;--zone:light-dark(#f2f4fb,#151b36);--hl:light-dark(#fff07a,#5e4d00);--hlk:light-dark(#3d3200,#fff3a8);--gold:#d4a21a;--acc:#d4a21a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bandk)}
+h1{font:700 clamp(32px,5vw,50px)/1.05 Outfit,sans-serif;margin:0 0 10px}
+header p{margin:0;max-width:68ch;opacity:.9}
+header a{color:inherit}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:22px}
+.figs b{display:block;font:700 34px/1 Outfit,sans-serif}
+.figs span{font-size:14px;opacity:.85}
+.note{font-size:13px;opacity:.8;margin-top:16px}
+.gl{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;padding:0 16px;border-radius:8px;background:var(--gold);color:#1a1300!important;font:600 15px Outfit,sans-serif;text-decoration:none}
+.ctl{position:sticky;top:0;z-index:5;background:var(--zone);border-bottom:1px solid var(--line);padding-block:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+select,input,button{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#go{width:9em}#topic{width:min(22em,80vw)}
+button{cursor:pointer}
+.tw{display:flex;gap:6px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.jz{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
+.jz a{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 14px/1.1 Outfit,sans-serif;padding:4px 6px;text-align:center}
+.jz a small{display:block;font:400 11px Inter,sans-serif;color:var(--mute)}
+.jz a.off{opacity:.35}
+html{scroll-padding-top:190px}
+details.juz{border-bottom:1px solid var(--line)}
+details.juz>summary{cursor:pointer;list-style:none;padding:18px 0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+details.juz>summary::-webkit-details-marker{display:none}
+details.juz>summary h2{font:700 28px/1.1 Outfit,sans-serif;margin:0}
+details.juz>summary span{color:var(--mute);font-size:14px}
+details.juz>summary::before{content:"+";font:700 26px Outfit;width:20px;color:var(--gold)}
+details.juz[open]>summary::before{content:"–"}
+h3{font:600 20px/1.2 Outfit,sans-serif;margin:22px 0 8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--band);padding-bottom:6px}
+h3 .ar{font-family:"Amiri Quran",serif;font-weight:400}
+h3 small{font:400 14px Inter;color:var(--mute)}
+.ay{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.ay:target{background:var(--zone)}
+.k{font:600 15px Outfit,sans-serif;color:light-dark(#1d3aa8,#9fb3ff);padding-top:8px}
+.t{font:26px/2.1 "Amiri Quran","Scheherazade New",serif;direction:rtl;text-align:right}
+mark{background:var(--hl);color:var(--hlk);border-radius:4px;padding:0 2px}
+.ph{grid-column:2;display:grid;gap:6px;font-size:14px}
+.ph div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ph q{font:20px/1.6 "Amiri Quran",serif;direction:rtl;quotes:none}
+.ph em{font-style:normal;color:var(--mute)}
+.ph a{font:500 13px Inter;color:var(--ink);background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:2px 7px;text-decoration:none}
+.ph a.out{opacity:.5}
+.empty{padding:40px 0;color:var(--mute)}
+#grp{max-width:min(20em,80vw)}
+.gb{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:600;white-space:nowrap}
+dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0 20px 20px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);overflow-x:hidden}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+.dh{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:16px 0 8px;z-index:1}
+.dh h2{font:700 26px Outfit,sans-serif;margin:0}
+#dq{width:100%}
+.bg{margin-top:18px}
+.bg>h3{border-bottom-color:var(--gold)}
+.bg details{border-bottom:1px solid var(--line)}
+.bg summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:44px;padding:6px 0;font:600 16px Outfit,sans-serif}
+.bg summary span{color:var(--mute);font:400 13px Inter}
+.bg summary button{margin-left:auto;min-height:36px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 14px}
+.chips button{min-height:36px;font-size:14px;padding:0 10px;border-radius:18px;background:var(--zone)}
+.chips button small{color:var(--mute);margin-left:4px}
+.chips button.on,.bg summary button.on{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+#root{width:min(24em,80vw);font-family:"Amiri Quran",Inter,serif}
+u.rt{text-decoration:none;box-shadow:0 0 0 2px var(--gold);border-radius:6px;padding:0 3px}
+.rnote{color:var(--mute);font-size:14px;margin:8px 0 0}
+.lt{margin-top:16px}
+.lt h3{font:28px "Amiri Quran",serif;margin:0 0 6px;border-bottom-color:var(--gold);justify-content:flex-end}
+.rchips{direction:rtl}
+.rchips button{font:20px/1 "Amiri Quran",serif;padding:6px 12px;display:grid;gap:4px;justify-items:center;border-radius:12px;max-width:14em}
+.rchips button em{font:12px/1.3 Inter,sans-serif;font-style:normal;color:var(--mute);direction:ltr;text-align:center}
+.rchips button.on em{color:#1a1300}
+.rchips button small{font:12px Inter;direction:ltr}
+@media(max-width:600px){.ay{grid-template-columns:minmax(0,1fr)}.ph{grid-column:1}.k{padding:0}.t{font-size:23px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1 data-t="lH1">Mutashabihat ayat by juzuk</h1>
+<p data-t="lIntro">Every ayah that shares a repeated phrase with another ayah, grouped by juzuk and surah. The shared words are highlighted; the chips underneath jump to the other places the phrase appears.</p>
+<div class="figs" id="figs"></div>
+<a class="gl" href="graph.html" data-t="openGraph">Open the surah graph</a>
+<p class="note" data-th="lNote"></p>
+</div></header>
+<div class="ctl band"><div class="wrap">
+<div class="row">
+<label for="grp"><span data-t="grp">Topic group</span><select id="grp"></select></label>
+<label for="topic"><span data-t="topic">Topic</span><span class="tw"><input id="topic" list="topics" placeholder="All topics, e.g. Moses" autocomplete="off"><button id="clr" type="button" data-ta="topicClr" aria-label="Clear topic">×</button><button id="browse" type="button" class="gb" data-t="topicBrowse">Browse topics</button></span></label>
+<datalist id="topics"></datalist>
+<label for="maxAy"><span data-t="phraseIn">Phrase appears in</span><select id="maxAy"><option value="999" data-t="pAny">any number of ayat</option><option value="2" data-t="p2">exactly 2 ayat (pairs)</option><option value="3" data-t="p3">up to 3 ayat</option><option value="5" data-t="p5">up to 5 ayat</option><option value="10" data-t="p10">up to 10 ayat</option></select></label>
+<label for="root"><span data-t="rootWord">Root word</span><span class="tw"><input id="root" list="roots" data-tp="rootPh" placeholder="e.g. ب ح ر, bHr or sea" autocomplete="off" dir="auto"><button id="rclr" type="button" data-ta="rootClr" aria-label="Clear root word">×</button><button id="rbrowse" type="button" class="gb" data-t="rootBrowse">Browse roots</button></span></label>
+<datalist id="roots"></datalist>
+<label for="go"><span data-t="goTo">Go to ayah</span><input id="go" placeholder="2:58" inputmode="numeric"></label>
+</div>
+<nav class="jz" id="jz" aria-label="Juzuk"></nav>
+</div></div>
+<dialog id="dlg" aria-labelledby="dlgT">
+<div class="dh"><h2 id="dlgT" data-t="tDlgT">Browse topics</h2><button id="dlgX" type="button" data-ta="close" aria-label="Close">×</button></div>
+<label for="dq"><span data-t="tSearch">Search topics</span><input id="dq" data-tp="tSearchPh" placeholder="e.g. prayer, Moses, rain" autocomplete="off"></label>
+<div id="tree"></div>
+</dialog>
+<dialog id="rdlg" aria-labelledby="rdlgT">
+<div class="dh"><h2 id="rdlgT" data-t="rDlgT">Browse root words</h2><button id="rdlgX" type="button" data-ta="close" aria-label="Close">×</button></div>
+<label for="rq"><span data-t="rSearch">Search roots by Arabic letters, Latin code (bHr) or English meaning (sea)</span><input id="rq" placeholder="ب ح ر" autocomplete="off" dir="auto"></label>
+<p class="rnote" data-t="rNote">Each root shows how many of the listed ayat contain a word built from it, and its most common English meanings in the Quran.com word-by-word translation.</p>
+<div id="rtree"></div>
+</dialog>
+<main class="band" style="padding-top:8px"><div class="wrap" id="list"><p class="empty" data-t="loading">Loading the list…</p></div></main>
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const {T,N,G}=I18N;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const aid=k=>'a'+k.replace(':','-');
+let st={maxAy:999,topic:'',grp:'',root:''};
+try{Object.assign(st,JSON.parse(localStorage.getItem('mtsh')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mtsh',JSON.stringify(st))}catch(e){}};
+const tLabel=t=>`${t[0]} (${t[2].length})`;
+const tByLabel=new Map(D.t.map(t=>[tLabel(t),t]));
+const tByName=new Map(D.t.map(t=>[t[0].toLowerCase(),t]));
+const grpTopics=g=>{if(!g)return null;const [b,s]=g.split('|'),B=D.g.find(x=>x[0]===b);if(!B)return null;return B[1].filter(x=>!s||x[0]===s).flatMap(x=>x[1])};
+const grpName=g=>g.split('|').reverse()[0];
+function buildGrp(){$('grp').innerHTML=`<option value="">${esc(T('grpAll'))}</option>`+D.g.map(([b,ss])=>`<optgroup label="${esc(G(b))}"><option value="${esc(b)}">${esc(T('grpAllOf',{b:G(b),n:ss.reduce((n,x)=>n+x[1].length,0)}))}</option>${ss.map(([s,l])=>`<option value="${esc(b+'|'+s)}">${esc(G(s))} (${l.length})</option>`).join('')}</optgroup>`).join('');$('grp').value=st.grp}
+buildGrp();
+function fillTopics(){const ids=grpTopics(st.grp);$('topics').innerHTML=(ids?ids.map(i=>D.t[i]):D.t).map(t=>`<option value="${esc(tLabel(t))}">${esc(t[1])}</option>`).join('');
+  $('topic').placeholder=st.grp?T('topicPhIn',{g:G(grpName(st.grp))}):T('topicPh')}
+if(!grpTopics(st.grp))st.grp='';
+$('grp').value=st.grp;fillTopics();
+$('maxAy').value=st.maxAy;
+const curTopic=()=>st.topic?tByName.get(st.topic.toLowerCase()):null;
+if(curTopic())$('topic').value=tLabel(curTopic());else st.topic='';
+const ok=pid=>D.p[pid][1]<=st.maxAy;
+const AI=new Map(D.a.map((a,i)=>[a,i]));
+const rAyat=r=>new Set(r[2].map(x=>Math.floor(x/1000)));
+const rLabel=r=>`${r[1]} · ${r[0]} · ${r[3]||""} (${rAyat(r).size})`;
+const rFind=v=>{v=v.trim();if(!v)return null;const n=v.replace(/\s+/g,'');return D.r.find(r=>rLabel(r)===v||r[0].replace(/\s/g,'')===n||r[1]===v)||D.r.filter(r=>(r[3]||'').split(', ').includes(v.toLowerCase())).sort((a,b)=>rAyat(b).size-rAyat(a).size)[0]||null};
+$('roots').innerHTML=D.r.map(r=>`<option value="${esc(rLabel(r))}"></option>`).join('');
+const curRoot=()=>st.root?D.r.find(r=>r[0]===st.root)||null:null;
+if(curRoot())$('root').value=rLabel(curRoot());else st.root='';
+let rPos=new Map();
+let shown,byJuz;
+function compute(){
+  shown=new Set();byJuz={};
+  const t=curTopic(),gi=grpTopics(st.grp),r=curRoot();
+  const allow=t?new Set(t[2]):gi?new Set(gi.flatMap(i=>D.t[i][2])):null;
+  rPos=new Map();if(r)r[2].forEach(x=>{const i=Math.floor(x/1000);(rPos.get(i)||rPos.set(i,new Set()).get(i)).add(x%1000)});
+  D.a.forEach((a,i)=>{if(allow&&!allow.has(i))return;if(r&&!rPos.has(i))return;if(a[3].some(r=>ok(r[0]))){shown.add(a[0]);(byJuz[a[1]]=byJuz[a[1]]||[]).push(a)}});
+}
+function ayahHtml(a){
+  const rp=rPos.get(AI.get(a));
+  const w=a[2].map((x,i)=>rp&&rp.has(i+1)?'\u0001'+x:x),hit=new Array(w.length).fill(false),pids=[];
+  for(const [pid,f,t] of a[3])if(ok(pid)){for(let i=f;i<=t;i++)if(i<=w.length)hit[i-1]=true;if(!pids.includes(pid))pids.push(pid)}
+  let t='',open=false;
+  w.forEach((x,i)=>{if(hit[i]&&!open){t+=(i?' ':'')+'<mark>';open=true}else if(!hit[i]&&open){t+='</mark> ';open=false}else if(i)t+=' ';t+=x[0]==='\u0001'?`<u class="rt">${esc(x.slice(1))}</u>`:esc(x)});
+  if(open)t+='</mark>';
+  const ph=pids.map(pid=>{const p=D.p[pid],others=p[3].filter(k=>k!==a[0]);
+    return `<div><q>${esc(p[0])}</q><em>${N('ayat',p[1])} · ${T('alsoIn')}</em>${others.map(k=>`<a href="#${aid(k)}" class="${shown.has(k)?'':'out'}">${esc(k)}</a>`).join('')}</div>`}).join('');
+  return `<div class="ay" id="${aid(a[0])}"><div class="k">${esc(a[0])}</div><div class="t">${t}</div><div class="ph">${ph}</div></div>`;
+}
+function juzBody(j){
+  const rows=byJuz[j]||[];let h='',cur=0;
+  for(const a of rows){const s=+a[0].split(':')[0];
+    if(s!==cur){cur=s;const n=rows.filter(r=>+r[0].split(':')[0]===s).length;
+      h+=`<h3><span>${s}. ${esc(D.s[s][0])} <small>${N('ayat',n)}</small></span><span class="ar">${esc(D.s[s][1])}</span></h3>`}
+    h+=ayahHtml(a)}
+  return h||`<p class="empty">${T('juzEmpty')}</p>`;
+}
+function render(){
+  compute();
+  const pids=new Set();D.a.forEach(a=>{if(shown.has(a[0]))a[3].forEach(r=>{if(ok(r[0]))pids.add(r[0])})});
+  const sur=new Set([...shown].map(k=>k.split(':')[0])).size;
+  $('figs').innerHTML=[[shown.size.toLocaleString(),T('fAyat')],[pids.size,T('fPhr')],[sur,T('fSur')],[Object.keys(byJuz).length,T('fJuz')]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('jz').innerHTML=Array.from({length:30},(_,i)=>i+1).map(j=>{const n=(byJuz[j]||[]).length;return `<a href="#j${j}" class="${n?'':'off'}" data-j="${j}">${j}<small>${n}</small></a>`}).join('');
+  const open=new Set([...document.querySelectorAll('details.juz[open]')].map(d=>+d.dataset.j));
+  if(!document.querySelector('details.juz')){const first=Object.keys(byJuz).map(Number).sort((a,b)=>a-b)[0];if(first)open.add(first)}
+  $('list').innerHTML=Array.from({length:30},(_,i)=>i+1).map(j=>`<details class="juz" id="j${j}" data-j="${j}"${open.has(j)?' open':''}><summary><h2>${T('juzuk',{j})}</h2><span>${N('ayat',(byJuz[j]||[]).length)}</span></summary><div class="body"></div></details>`).join('');
+  document.querySelectorAll('details.juz').forEach(d=>{const fill=()=>{if(d.open&&!d.dataset.done){d.querySelector('.body').innerHTML=juzBody(+d.dataset.j);d.dataset.done=1}};fill();d.addEventListener('toggle',fill)});
+}
+function jump(k){
+  const a=D.a.find(x=>x[0]===k);if(!a||!shown.has(k))return false;
+  const d=$('j'+a[1]);d.open=true;d.dispatchEvent(new Event('toggle'));
+  const el=$(aid(k));if(el){el.scrollIntoView();history.replaceState(null,'','#'+aid(k));return true}return false;
+}
+$('jz').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const d=$('j'+a.dataset.j);if(d){d.open=true;d.dispatchEvent(new Event('toggle'))}});
+$('list').addEventListener('click',e=>{const a=e.target.closest('.ph a');if(!a)return;e.preventDefault();const k=a.textContent;if(!jump(k))I18N.say(T('hidden',{k}))});
+$('go').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k=e.target.value.trim().replace(/[^\d:]/g,'');if(!jump(k))I18N.say(T('notIn',{k}))});
+$('maxAy').addEventListener('change',e=>{st.maxAy=+e.target.value;save();render()});
+const rerender=()=>{save();document.querySelectorAll('details.juz').forEach(d=>d.remove());render()};
+function setTopic(){const v=$('topic').value.trim(),t=tByLabel.get(v)||tByName.get(v.toLowerCase());
+  if(v&&!t)return;st.topic=t?t[0]:'';if(t)$('topic').value=tLabel(t);rerender()}
+$('topic').addEventListener('change',setTopic);
+$('topic').addEventListener('keydown',e=>{if(e.key==='Enter')setTopic()});
+$('clr').addEventListener('click',()=>{$('topic').value='';setTopic()});
+function setGroup(g){st.grp=g;$('grp').value=g;fillTopics();const t=curTopic(),ids=grpTopics(g);if(t&&ids&&!ids.includes(D.t.indexOf(t))){st.topic='';$('topic').value=''}rerender()}
+$('grp').addEventListener('change',e=>setGroup(e.target.value));
+function tree(){
+  const q=$('dq').value.trim().toLowerCase(),cur=curTopic();
+  const h=D.g.map(([b,ss])=>{
+    const subs=ss.map(([s,l])=>{const ts=l.map(i=>[i,D.t[i]]).filter(([,t])=>!q||t[0].toLowerCase().includes(q)||t[1].includes(q));if(!ts.length)return'';const g=b+'|'+s;
+      return `<details${q||st.grp===g?' open':''}><summary>${esc(G(s))} <span>${esc(N('nTopics',l.length))}</span><button type="button" data-g="${esc(g)}" class="${st.grp===g&&!cur?'on':''}">${esc(T('useGrp'))}</button></summary><div class="chips">${ts.map(([i,t])=>`<button type="button" data-t="${i}" class="${cur===t?'on':''}">${esc(t[0])}<small>${t[2].length}</small></button>`).join('')}</div></details>`}).join('');
+    return subs?`<section class="bg"><h3><span>${esc(G(b))}</span><button type="button" data-g="${esc(b)}" class="${st.grp===b&&!cur?'on':''}" style="min-height:36px;font-size:13px">${esc(T('useAll',{b:G(b)}))}</button></h3>${subs}</section>`:''}).join('');
+  $('tree').innerHTML=h||`<p class="empty">${esc(T('tNone'))}</p>`;
+}
+$('browse').addEventListener('click',()=>{$('dq').value='';tree();$('dlg').showModal()});
+$('dlgX').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dq').addEventListener('input',tree);
+$('tree').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();
+  if(b.dataset.g!==undefined){st.topic='';$('topic').value='';setGroup(b.dataset.g)}
+  else{const t=D.t[+b.dataset.t];st.topic=t[0];$('topic').value=tLabel(t);const g=b.closest('details').querySelector('summary button').dataset.g;if(st.grp!==g&&!(st.grp&&!st.grp.includes('|')&&g.startsWith(st.grp+'|'))){st.grp=g;$('grp').value=g;fillTopics()}rerender()}
+  $('dlg').close()});
+function setRoot(r){st.root=r?r[0]:'';$('root').value=r?rLabel(r):'';rerender()}
+$('root').addEventListener('change',()=>{const v=$('root').value;if(!v.trim())return setRoot(null);const r=rFind(v);if(r)setRoot(r)});
+$('root').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=rFind($('root').value);if(r)setRoot(r);else if($('root').value.trim())I18N.say(T('noRoot',{v:$('root').value}))}});
+$('rclr').addEventListener('click',()=>setRoot(null));
+function rtree(){
+  const q=$('rq').value.trim(),qa=q.replace(/\s/g,''),cur=curRoot(),by=new Map();
+  D.r.filter(r=>!q||r[0].replace(/\s/g,'').includes(qa)||r[1].includes(q)||r[1].toLowerCase()===q.toLowerCase()||/[a-z]/i.test(q)&&new RegExp('\\b'+q.toLowerCase().replace(/[^a-z' ]/g,'')+'\\b').test((r[3]||'').toLowerCase())).forEach(r=>{const l=r[0][0];(by.get(l)||by.set(l,[]).get(l)).push(r)});
+  $('rtree').innerHTML=[...by].map(([l,rs])=>`<section class="lt"><h3>${esc(l)}</h3><div class="chips rchips">${rs.map(r=>`<button type="button" data-r="${esc(r[0])}" class="${cur===r?'on':''}" title="${esc(r[1])}"><span>${esc(r[0])}<small>${rAyat(r).size}</small></span><em>${esc(r[3]||"")}</em></button>`).join('')}</div></section>`).join('')||`<p class="empty">${esc(T('rNone'))}</p>`;
+}
+$('rbrowse').addEventListener('click',()=>{$('rq').value='';rtree();$('rdlg').showModal()});
+$('rdlgX').addEventListener('click',()=>$('rdlg').close());
+$('rdlg').addEventListener('click',e=>{if(e.target===$('rdlg'))$('rdlg').close()});
+$('rq').addEventListener('input',rtree);
+$('rtree').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;setRoot(D.r.find(r=>r[0]===b.dataset.r));$('rdlg').close()});
+I18N.onChange(()=>{buildGrp();fillTopics();render()});
+render();
+const m=location.hash.match(/^#a(\d+)-(\d+)$/);if(m)jump(m[1]+':'+m[2]);
+}
+</script>
+</body>
+</html>

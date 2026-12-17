@@ -59,6 +59,12 @@ mark{background:var(--hl);color:var(--hlk);border-radius:4px;padding:0 2px}
 .ph a{font:500 13px Inter;color:var(--ink);background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:2px 7px;text-decoration:none}
 .ph a.out{opacity:.5}
 .empty{padding:40px 0;color:var(--mute)}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--ink)}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--gold)}
+.chk.off{opacity:.5}
+.tnote{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.tnote:empty{display:none}
+.np{color:var(--mute);font-style:italic}
 #grp{max-width:min(20em,80vw)}
 .gb{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:600;white-space:nowrap}
 dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0 20px 20px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);overflow-x:hidden}
@@ -106,7 +112,9 @@ u.rt{text-decoration:none;box-shadow:0 0 0 2px var(--gold);border-radius:6px;pad
 <label for="root"><span data-t="rootWord">Root word</span><span class="tw"><input id="root" list="roots" data-tp="rootPh" placeholder="e.g. ب ح ر, bHr or sea" autocomplete="off" dir="auto"><button id="rclr" type="button" data-ta="rootClr" aria-label="Clear root word">×</button><button id="rbrowse" type="button" class="gb" data-t="rootBrowse">Browse roots</button></span></label>
 <datalist id="roots"></datalist>
 <label for="go"><span data-t="goTo">Go to ayah</span><input id="go" placeholder="2:58" inputmode="numeric"></label>
+<label class="chk" for="all"><input type="checkbox" id="all"><span data-t="allAyat">Also show ayat with no repeated phrase</span></label>
 </div>
+<p class="tnote" id="tnote"></p>
 <nav class="jz" id="jz" aria-label="Juzuk"></nav>
 </div></div>
 <dialog id="dlg" aria-labelledby="dlgT">
@@ -129,11 +137,13 @@ const {T,N,G}=I18N;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const aid=k=>'a'+k.replace(':','-');
-let st={maxAy:999,topic:'',grp:'',root:''};
+let st={maxAy:999,topic:'',grp:'',root:'',all:true};
 try{Object.assign(st,JSON.parse(localStorage.getItem('mtsh')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('mtsh',JSON.stringify(st))}catch(e){}};
-const tLabel=t=>`${t[0]} (${t[2].length})`;
-const tByLabel=new Map(D.t.map(t=>[tLabel(t),t]));
+const hasP=i=>D.a[i][3].length>0;
+const tCount=t=>st.all?t[2].length:t[2].filter(hasP).length;
+const tLabel=t=>`${t[0]} (${tCount(t)})`;
+const tByLabel={get:v=>D.t.find(t=>tLabel(t)===v)};
 const tByName=new Map(D.t.map(t=>[t[0].toLowerCase(),t]));
 const grpTopics=g=>{if(!g)return null;const [b,s]=g.split('|'),B=D.g.find(x=>x[0]===b);if(!B)return null;return B[1].filter(x=>!s||x[0]===s).flatMap(x=>x[1])};
 const grpName=g=>g.split('|').reverse()[0];
@@ -148,20 +158,25 @@ const curTopic=()=>st.topic?tByName.get(st.topic.toLowerCase()):null;
 if(curTopic())$('topic').value=tLabel(curTopic());else st.topic='';
 const ok=pid=>D.p[pid][1]<=st.maxAy;
 const AI=new Map(D.a.map((a,i)=>[a,i]));
-const rAyat=r=>new Set(r[2].map(x=>Math.floor(x/1000)));
+const rAyat=r=>new Set(r[2].map(x=>Math.floor(x/1000)).filter(i=>st.all||hasP(i)));
 const rLabel=r=>`${r[1]} · ${r[0]} · ${r[3]||""} (${rAyat(r).size})`;
 const rFind=v=>{v=v.trim();if(!v)return null;const n=v.replace(/\s+/g,'');return D.r.find(r=>rLabel(r)===v||r[0].replace(/\s/g,'')===n||r[1]===v)||D.r.filter(r=>(r[3]||'').split(', ').includes(v.toLowerCase())).sort((a,b)=>rAyat(b).size-rAyat(a).size)[0]||null};
-$('roots').innerHTML=D.r.map(r=>`<option value="${esc(rLabel(r))}"></option>`).join('');
+const fillRoots=()=>{$('roots').innerHTML=D.r.map(r=>`<option value="${esc(rLabel(r))}"></option>`).join('')};fillRoots();
 const curRoot=()=>st.root?D.r.find(r=>r[0]===st.root)||null:null;
 if(curRoot())$('root').value=rLabel(curRoot());else st.root='';
+const TR={'Water':['mwh']};
 let rPos=new Map();
 let shown,byJuz;
 function compute(){
   shown=new Set();byJuz={};
   const t=curTopic(),gi=grpTopics(st.grp),r=curRoot();
   const allow=t?new Set(t[2]):gi?new Set(gi.flatMap(i=>D.t[i][2])):null;
-  rPos=new Map();if(r)r[2].forEach(x=>{const i=Math.floor(x/1000);(rPos.get(i)||rPos.set(i,new Set()).get(i)).add(x%1000)});
-  D.a.forEach((a,i)=>{if(allow&&!allow.has(i))return;if(r&&!rPos.has(i))return;if(a[3].some(r=>ok(r[0]))){shown.add(a[0]);(byJuz[a[1]]=byJuz[a[1]]||[]).push(a)}});
+  const tr=!r&&t&&TR[t[0]]?TR[t[0]].map(l=>D.r.find(x=>x[1]===l)).filter(Boolean):[];
+  rPos=new Map();for(const x of [r,...tr].filter(Boolean).flatMap(q=>q[2])){const i=Math.floor(x/1000);(rPos.get(i)||rPos.set(i,new Set()).get(i)).add(x%1000)}
+  const wide=st.all&&!!(allow||r);
+  D.a.forEach((a,i)=>{if(allow&&!allow.has(i))return;if(r&&!rPos.has(i))return;if(a[3].some(r=>ok(r[0]))||wide&&(!a[3].length||allow||r)){shown.add(a[0]);(byJuz[a[1]]=byJuz[a[1]]||[]).push(a)}});
+  $('all').checked=st.all;$('all').disabled=!(allow||r);$('all').parentElement.classList.toggle('off',!(allow||r));$('all').parentElement.title=allow||r?'':T('allOff');
+  $('tnote').textContent=tr.length?T('tRoot',{r:tr.map(x=>x[0]).join('، '),g:tr.map(x=>(x[3]||'').split(', ')[0]).join(', ')}):'';
 }
 function ayahHtml(a){
   const rp=rPos.get(AI.get(a));
@@ -171,7 +186,7 @@ function ayahHtml(a){
   w.forEach((x,i)=>{if(hit[i]&&!open){t+=(i?' ':'')+'<mark>';open=true}else if(!hit[i]&&open){t+='</mark> ';open=false}else if(i)t+=' ';t+=x[0]==='\u0001'?`<u class="rt">${esc(x.slice(1))}</u>`:esc(x)});
   if(open)t+='</mark>';
   const ph=pids.map(pid=>{const p=D.p[pid],others=p[3].filter(k=>k!==a[0]);
-    return `<div><q>${esc(p[0])}</q><em>${N('ayat',p[1])} · ${T('alsoIn')}</em>${others.map(k=>`<a href="#${aid(k)}" class="${shown.has(k)?'':'out'}">${esc(k)}</a>`).join('')}</div>`}).join('');
+    return `<div><q>${esc(p[0])}</q><em>${N('ayat',p[1])} · ${T('alsoIn')}</em>${others.map(k=>`<a href="#${aid(k)}" class="${shown.has(k)?'':'out'}">${esc(k)}</a>`).join('')}</div>`}).join('')||`<div class="np">${esc(T(a[3].length?'npSet':'np'))}</div>`;
   return `<div class="ay" id="${aid(a[0])}"><div class="k">${esc(a[0])}</div><div class="t">${t}</div><div class="ph">${ph}</div></div>`;
 }
 function juzBody(j){
@@ -202,6 +217,7 @@ $('jz').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;
 $('list').addEventListener('click',e=>{const a=e.target.closest('.ph a');if(!a)return;e.preventDefault();const k=a.textContent;if(!jump(k))I18N.say(T('hidden',{k}))});
 $('go').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k=e.target.value.trim().replace(/[^\d:]/g,'');if(!jump(k))I18N.say(T('notIn',{k}))});
 $('maxAy').addEventListener('change',e=>{st.maxAy=+e.target.value;save();render()});
+$('all').addEventListener('change',e=>{st.all=e.target.checked;fillTopics();fillRoots();const t=curTopic(),r=curRoot();if(t)$('topic').value=tLabel(t);if(r)$('root').value=rLabel(r);rerender()});
 const rerender=()=>{save();document.querySelectorAll('details.juz').forEach(d=>d.remove());render()};
 function setTopic(){const v=$('topic').value.trim(),t=tByLabel.get(v)||tByName.get(v.toLowerCase());
   if(v&&!t)return;st.topic=t?t[0]:'';if(t)$('topic').value=tLabel(t);rerender()}
@@ -214,7 +230,7 @@ function tree(){
   const q=$('dq').value.trim().toLowerCase(),cur=curTopic();
   const h=D.g.map(([b,ss])=>{
     const subs=ss.map(([s,l])=>{const ts=l.map(i=>[i,D.t[i]]).filter(([,t])=>!q||t[0].toLowerCase().includes(q)||t[1].includes(q));if(!ts.length)return'';const g=b+'|'+s;
-      return `<details${q||st.grp===g?' open':''}><summary>${esc(G(s))} <span>${esc(N('nTopics',l.length))}</span><button type="button" data-g="${esc(g)}" class="${st.grp===g&&!cur?'on':''}">${esc(T('useGrp'))}</button></summary><div class="chips">${ts.map(([i,t])=>`<button type="button" data-t="${i}" class="${cur===t?'on':''}">${esc(t[0])}<small>${t[2].length}</small></button>`).join('')}</div></details>`}).join('');
+      return `<details${q||st.grp===g?' open':''}><summary>${esc(G(s))} <span>${esc(N('nTopics',l.length))}</span><button type="button" data-g="${esc(g)}" class="${st.grp===g&&!cur?'on':''}">${esc(T('useGrp'))}</button></summary><div class="chips">${ts.map(([i,t])=>`<button type="button" data-t="${i}" class="${cur===t?'on':''}">${esc(t[0])}<small>${tCount(t)}</small></button>`).join('')}</div></details>`}).join('');
     return subs?`<section class="bg"><h3><span>${esc(G(b))}</span><button type="button" data-g="${esc(b)}" class="${st.grp===b&&!cur?'on':''}" style="min-height:36px;font-size:13px">${esc(T('useAll',{b:G(b)}))}</button></h3>${subs}</section>`:''}).join('');
   $('tree').innerHTML=h||`<p class="empty">${esc(T('tNone'))}</p>`;
 }

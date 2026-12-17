@@ -24,7 +24,11 @@ en:{
  Makki:'Makki',Madani:'Madani',gCount:'{s} surahs, {l} links',
  gHelp:'Hover a surah to see its neighbours. Click one to list the surahs it shares phrases with, then pick a link to read the shared phrases. Drag to move, scroll or pinch to zoom. Circle size is the number of mutashabihat ayat in the surah.',
  gPartial:'From the partial QUL export, so some links are missing.',
- gNode:'{n} mutashabihat ayat, linked to {m} surahs.',gPair:'{a} and {b}: {n} shared phrases',gPair1:'{a} and {b}: 1 shared phrase',elsewhere:'+{n} elsewhere',noSurah:'No linked surah matches "{v}".'
+ gNode:'{n} mutashabihat ayat, linked to {m} surahs.',gPair:'{a} and {b}: {n} shared phrases',gPair1:'{a} and {b}: 1 shared phrase',elsewhere:'+{n} elsewhere',noSurah:'No linked surah matches "{v}".',
+ allAyat:'Also show ayat with no repeated phrase',allOff:'Choose a topic or root word to use this',
+ np:'No repeated phrase for this ayah in the QUL data.',npSet:'Its repeated phrases are hidden by the "Phrase appears in" setting.',
+ tRoot:'Words from the root {r} ({g}) are outlined in gold.',
+ fInfo:'Only ayat matching {f}: {a} mutashabihat ayat in {s} surahs, {l} links. Surahs with no link at this setting float on their own.'
 }};
 let L='en';
 const hooks=[];

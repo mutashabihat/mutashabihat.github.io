@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Surah connection graph</title>
 <meta name="claude:i18n-title" content="gTitle">
-<meta name="claude:search" content="A dark force-directed network graph of the surahs of the Quran, linked wherever two surahs share a repeated phrase (mutashabihat). Drag, zoom and hover to see a surah's neighbours, then pick a link to read the shared phrases and jump to the ayat. A root-word filter narrows it to ayat built on one Arabic root. Looks like a note-taking app's knowledge graph view.">
+<meta name="claude:search" content="A dark force-directed network graph of the surahs of the Quran, linked wherever two surahs share a repeated phrase (mutashabihat). Drag, zoom and hover to see a surah's neighbours, then pick a link to read the shared phrases and jump to the ayat. Root-word and topic filters narrow it to ayat built on one Arabic root or tagged with one topic. Looks like a note-taking app's knowledge graph view.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -44,6 +44,18 @@ text{font:500 11px Inter,sans-serif;fill:var(--ink);pointer-events:none;paint-or
 button{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
 .tw{display:flex;gap:6px}
 #root{width:min(20em,70vw);font-family:"Amiri Quran",Inter,serif}
+#topic{width:min(16em,70vw)}
+#dq{width:100%}
+.bg{margin-top:18px}
+.bg>h3{font:600 20px Outfit,sans-serif;margin:0 0 4px;padding-bottom:4px;border-bottom:2px solid var(--gold)}
+.bg details{border-bottom:1px solid var(--line)}
+.bg summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font:600 16px Outfit,sans-serif}
+.bg summary span{color:var(--mute);font:400 13px Inter}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 14px}
+.chips button{min-height:36px;font-size:14px;padding:0 10px;border-radius:18px}
+.chips button small{color:var(--mute);margin-left:4px}
+.chips button.on{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.chips button.on small{color:#1a1300}
 .gb{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:600;white-space:nowrap}
 dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0 20px 20px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);overflow-x:hidden}
 dialog::backdrop{background:rgb(0 0 0/.6)}
@@ -71,6 +83,8 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 <label for="minW"><span data-t="showLinks">Show links with</span><select id="minW"><option value="1" data-t="w1">1+ shared phrase</option><option value="2" data-t="w2">2+ shared phrases</option><option value="3" data-t="w3">3+ shared phrases</option><option value="5" data-t="w5">5+ shared phrases</option><option value="10" data-t="w10">10+ shared phrases</option></select></label>
 <label for="root"><span data-t="rootWord">Root word</span><span class="tw"><input id="root" list="roots" data-tp="rootPh" placeholder="e.g. ب ح ر, bHr or sea" autocomplete="off" dir="auto"><button id="rclr" type="button" data-ta="rootClr" aria-label="Clear root word">×</button><button id="rbrowse" type="button" class="gb" data-t="rootBrowse">Browse roots</button></span></label>
 <datalist id="roots"></datalist>
+<label for="topic"><span data-t="topic">Topic</span><span class="tw"><input id="topic" list="topics" data-tp="topicPh" placeholder="All topics, e.g. Moses" autocomplete="off"><button id="clr" type="button" data-ta="topicClr" aria-label="Clear topic">×</button><button id="browse" type="button" class="gb" data-t="topicBrowse">Browse topics</button></span></label>
+<datalist id="topics"></datalist>
 <label for="find"><span data-t="findSurah">Find surah</span><input id="find" data-tp="findPh" placeholder="Yusuf or 12" autocomplete="off"></label>
 <a class="back" href="index.html" data-t="back">Back to the list</a>
 </header>
@@ -84,6 +98,11 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 <p class="rnote" data-t="gRNote">Each root shows how many mutashabihat ayat contain a word built from it, and its most common English meanings in the Quran.com word-by-word translation.</p>
 <div id="rtree"></div>
 </dialog>
+<dialog id="tdlg" aria-labelledby="tdlgT">
+<div class="dh"><h2 id="tdlgT" data-t="tDlgT">Browse topics</h2><button id="tdlgX" type="button" data-ta="close" aria-label="Close">×</button></div>
+<label for="dq"><span data-t="tSearch">Search topics</span><input id="dq" data-tp="tSearchPh" placeholder="e.g. prayer, Moses, rain" autocomplete="off"></label>
+<div id="tree"></div>
+</dialog>
 <script src="i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="data.js"></script>
@@ -94,7 +113,7 @@ const {T,N,G}=I18N;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sn=k=>+k.split(':')[0];
 const aid=k=>'a'+k.replace(':','-');
-let st={maxAy:999,minW:3,sel:0,pair:0,root:""};
+let st={maxAy:999,minW:3,sel:0,pair:0,root:"",topic:""};
 try{Object.assign(st,JSON.parse(localStorage.getItem('mtshg')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('mtshg',JSON.stringify(st))}catch(e){}};
 $('maxAy').value=st.maxAy;$('minW').value=st.minW;
@@ -102,7 +121,14 @@ const svg=d3.select('#g'),root=svg.append('g'),gL=root.append('g'),gN=root.appen
 let zk=1;
 svg.call(d3.zoom().scaleExtent([0.2,6]).on('zoom',e=>{root.attr('transform',e.transform);zk=e.transform.k;labels()}));
 let nodes=[],links=[],adj=new Map(),sim,lineSel,nodeSel,hover=0,allowK=null;
-const rAyat=r=>new Set(r[2].map(x=>Math.floor(x/1000)));
+const hasP=i=>D.a[i][3].length>0;
+const rAyat=r=>new Set(r[2].map(x=>Math.floor(x/1000)).filter(hasP));
+const tCount=t=>t[2].filter(hasP).length;
+const tLabel=t=>`${t[0]} (${tCount(t)})`;
+const tFind=v=>{v=v.trim();if(!v)return null;return D.t.find(t=>tLabel(t)===v)||D.t.find(t=>t[0].toLowerCase()===v.toLowerCase())||null};
+const curTopic=()=>st.topic?D.t.find(t=>t[0]===st.topic)||null:null;
+$('topics').innerHTML=D.t.map(t=>`<option value="${esc(tLabel(t))}">${esc(t[1])}</option>`).join('');
+if(curTopic())$('topic').value=tLabel(curTopic());else st.topic='';
 const rLabel=r=>`${r[1]} · ${r[0]} · ${r[3]||''} (${rAyat(r).size})`;
 const rFind=v=>{v=v.trim();if(!v)return null;const n=v.replace(/\s+/g,'');return D.r.find(r=>rLabel(r)===v||r[0].replace(/\s/g,'')===n||r[1]===v)||D.r.filter(r=>(r[3]||'').split(', ').includes(v.toLowerCase())).sort((a,b)=>rAyat(b).size-rAyat(a).size)[0]||null};
 const curRoot=()=>st.root?D.r.find(r=>r[0]===st.root)||null:null;
@@ -111,7 +137,9 @@ if(curRoot())$('root').value=rLabel(curRoot());else st.root='';
 const pos=new Map();
 function build(){
   const ayCount={},pairs=new Map(),r=curRoot();
-  allowK=r?new Set([...rAyat(r)].map(i=>D.a[i][0])):null;
+  const tp=curTopic();
+  const ks=[r&&[...rAyat(r)],tp&&tp[2].filter(hasP)].filter(Boolean).map(l=>new Set(l.map(i=>D.a[i][0])));
+  allowK=ks.length?new Set([...ks[0]].filter(k=>ks.every(s=>s.has(k)))):null;
   for(const [id,p] of Object.entries(D.p)){
     if(p[1]>st.maxAy)continue;
     const keys=allowK?p[3].filter(k=>allowK.has(k)):p[3];if(!keys.length)continue;
@@ -160,7 +188,7 @@ function paint(){
 function select(id){st.sel=id;st.pair=0;save();paint();panel()}
 svg.on('click',()=>{if(st.sel){st.sel=0;st.pair=0;save();paint();panel()}});
 function panel(){
-  const s=st.sel,cr=curRoot(),ri=cr?`<div class="rinfo"><b>${esc(cr[0])}</b> ${esc(cr[1])} · ${esc(cr[3]||'')}<br><span style="color:var(--mute);font-size:13px">${esc(T('rInfo',{a:allowK.size,s:nodes.length,l:links.length}))}</span></div>`:'';
+  const s=st.sel,cr=curRoot(),ct=curTopic(),fl=[cr&&`${cr[0]} (${cr[1]})`,ct&&`"${ct[0]}"`].filter(Boolean).join(' + '),ri=allowK?`<div class="rinfo">${cr?`<b>${esc(cr[0])}</b> ${esc(cr[1])} · ${esc(cr[3]||'')}<br>`:''}${ct?`<span style="font:600 16px Outfit,sans-serif">${esc(ct[0])}</span><br>`:''}<span style="color:var(--mute);font-size:13px">${esc(T('fInfo',{f:fl,a:allowK.size,s:nodes.length,l:links.length}))}</span></div>`:'';
   if(!s){$('side').innerHTML=ri+`<div class="key"><span><i style="background:var(--mk)"></i>${T('Makki')}</span><span><i style="background:var(--md)"></i>${T('Madani')}</span></div><h2>${esc(T('gCount',{s:nodes.length,l:links.length.toLocaleString()}))}</h2><p>${esc(T('gHelp'))}</p><p>${esc(T('gPartial'))}</p>`;return}
   const nb=[...adj.get(s)].sort((a,b)=>b[1].w-a[1].w);
   const n=nodes.find(x=>x.id===s);
@@ -177,7 +205,25 @@ $('side').addEventListener('mouseover',e=>{const b=e.target.closest('button[data
 $('side').addEventListener('mouseleave',()=>{hover=0;paint()});
 for(const id of ['maxAy','minW'])$(id).addEventListener('change',e=>{st[id]=+e.target.value;save();draw()});
 $('find').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().toLowerCase();const s=/^\d+$/.test(v)?+v:+Object.keys(D.s).find(k=>D.s[k][0].toLowerCase().includes(v));if(s&&adj.has(s))select(s);else I18N.say(T('noSurah',{v:e.target.value}))});
-function setRoot(r){if(r&&!st.root){st.minWPrev=st.minW;st.minW=1}else if(!r&&st.root){st.minW=st.minWPrev||3;delete st.minWPrev}$('minW').value=st.minW;st.root=r?r[0]:'';$('root').value=r?rLabel(r):'';st.pair=0;save();draw()}
+function filt(fn){const was=!!(st.root||st.topic);fn();const now=!!(st.root||st.topic);if(now&&!was){st.minWPrev=st.minW;st.minW=1}else if(!now&&was){st.minW=st.minWPrev||3;delete st.minWPrev}$('minW').value=st.minW;st.pair=0;save();draw()}
+function setRoot(r){filt(()=>{st.root=r?r[0]:'';$('root').value=r?rLabel(r):''})}
+function setTopic(t){filt(()=>{st.topic=t?t[0]:'';$('topic').value=t?tLabel(t):''})}
+$('topic').addEventListener('change',()=>{const v=$('topic').value;if(!v.trim())return setTopic(null);const t=tFind(v);if(t)setTopic(t)});
+$('topic').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=tFind($('topic').value);if(t)setTopic(t);else if($('topic').value.trim())I18N.say(T('tNone'))}});
+$('clr').addEventListener('click',()=>setTopic(null));
+function tree(){
+  const q=$('dq').value.trim().toLowerCase(),cur=curTopic();
+  const h=D.g.map(([b,ss])=>{
+    const subs=ss.map(([s,l])=>{const ts=l.map(i=>[i,D.t[i]]).filter(([,t])=>!q||t[0].toLowerCase().includes(q)||t[1].includes(q));if(!ts.length)return'';
+      return `<details${q?' open':''}><summary>${esc(G(s))} <span>${esc(N('nTopics',l.length))}</span></summary><div class="chips">${ts.map(([i,t])=>`<button type="button" data-ti="${i}" class="${cur===t?'on':''}">${esc(t[0])}<small>${tCount(t)}</small></button>`).join('')}</div></details>`}).join('');
+    return subs?`<section class="bg"><h3>${esc(G(b))}</h3>${subs}</section>`:''}).join('');
+  $('tree').innerHTML=h||`<p class="rnote">${esc(T('tNone'))}</p>`;
+}
+$('browse').addEventListener('click',()=>{$('dq').value='';tree();$('tdlg').showModal()});
+$('tdlgX').addEventListener('click',()=>$('tdlg').close());
+$('tdlg').addEventListener('click',e=>{if(e.target===$('tdlg'))$('tdlg').close()});
+$('dq').addEventListener('input',tree);
+$('tree').addEventListener('click',e=>{const b=e.target.closest('button[data-ti]');if(!b)return;setTopic(D.t[+b.dataset.ti]);$('tdlg').close()});
 $('root').addEventListener('change',()=>{const v=$('root').value;if(!v.trim())return setRoot(null);const r=rFind(v);if(r)setRoot(r)});
 $('root').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=rFind($('root').value);if(r)setRoot(r);else if($('root').value.trim())I18N.say(T('noRoot',{v:$('root').value}))}});
 $('rclr').addEventListener('click',()=>setRoot(null));

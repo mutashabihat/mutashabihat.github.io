@@ -16,10 +16,11 @@ Mutashabihat al-lafzi are ayat with similar or repeated wording, for example the
 - Every ayah that shares a repeated phrase with another ayah, grouped by **juzuk**, then by **surah**.
 - The shared words are **highlighted in yellow**.
 - Under each phrase, small buttons jump to the other ayat where it appears.
+- Each ayah has its English translation.
 - Filters:
   - **Topic group and topic**: e.g. Stories › Prophets, or a single topic such as Moses.
-  - **Phrase appears in**: only pairs, or phrases repeated up to 3, 5 or 10 times.
   - **Root word**: e.g. ب ح ر (bHr, "sea"). Words from that root are outlined in gold.
+  - **Phrase**: type Arabic words, e.g. وجوه يومئذ, with or without harakat. It searches the whole Quran, including two-word phrases that are missing from the QUL list.
   - **Go to ayah**: type `2:58` to jump straight to it.
 - Your filters are remembered in your browser for next time.
 
@@ -29,7 +30,9 @@ Mutashabihat al-lafzi are ayat with similar or repeated wording, for example the
 - Each circle is a surah. Two surahs are linked when they share a repeated phrase, and thicker lines mean more shared phrases.
 - Circle colour shows Makki (grey) or Madani (blue). Circle size shows how many mutashabihat ayat the surah has.
 - Click a surah to list its neighbours, then click a link to read the shared phrases.
-- The same root-word filter works here. For example, choose bHr to see only the surahs linked through ayat about the sea.
+- It follows the filters you set on the list page. For example, choose the root bHr there, then open the graph to see only the surahs linked through ayat about the sea.
+- With a phrase typed in the list, every surah that contains it is linked, searching the whole Quran. Click a surah to read its ayat.
+- With no filter, only surahs that share 3 or more phrases are linked, to keep the graph readable.
 
 ### At a glance
 
@@ -51,6 +54,7 @@ Mutashabihat al-lafzi are ayat with similar or repeated wording, for example the
 | Repeated phrases (mutashabihat) | [QUL, Quranic Universal Library](https://qul.tarteel.ai/resources/mutashabihat/mutashabihat-ul-quran) by Tarteel |
 | Ayah topics | [QUL](https://qul.tarteel.ai) topics dataset |
 | Root words | [QUL](https://qul.tarteel.ai) word-root dataset |
+| English translation of the ayat | Saheeh International, through the [Quran.com API](https://api-docs.quran.com) |
 | Arabic text (Uthmani), juzuk boundaries, surah names, English word meanings | [Quran.com API](https://api-docs.quran.com) |
 
 Credit and thanks go to Tarteel (QUL) and Quran.com for making this data available.
@@ -75,7 +79,10 @@ If you spot a mistake, please [open an issue](https://github.com/mutashabihat/mu
 ```
 index.html   the list page (by juzuk, then surah)
 graph.html   the surah connection graph
-data.js      all the data, prepared in advance (about 1.3 MB)
+data.js      the main data, prepared in advance (about 1.5 MB)
+quran.js     words of the ayat with no repeated phrase, loaded only when a filter needs them
+english.js   the English translation, loaded after the list appears
+search.js    the phrase search: matches everyday spelling to the mushaf spelling
 i18n.js      the page wording, kept in one place
 ```
 

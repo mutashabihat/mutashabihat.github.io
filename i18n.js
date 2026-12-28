@@ -4,31 +4,32 @@ en:{
  lang:'Language',close:'Close',ayat:'{n} ayat',ayat1:'{n} ayah',surahsN:'{n} surahs',surahsN1:'{n} surah',
  noRoot:'No root matches "{v}". Try Browse roots.',rootWord:'Root word',rootPh:'e.g. ب ح ر, bHr or sea',rootClr:'Clear root word',rootBrowse:'Browse roots',
  rDlgT:'Browse root words',rSearch:'Search roots by Arabic letters, Latin code (bHr) or English meaning (sea)',rNone:'No root matches that search.',
- phraseIn:'Phrase appears in',pAny:'any number of ayat',p2:'exactly 2 ayat (pairs)',p3:'up to 3 ayat',p5:'up to 5 ayat',p10:'up to 10 ayat',
  // list page
  lTitle:'Mutashabihat by juzuk',lH1:'Mutashabihat ayat by juzuk',
  lIntro:'Every ayah that shares a repeated phrase with another ayah, grouped by juzuk and surah. The shared words are highlighted; the chips underneath jump to the other places the phrase appears.',
  fAyat:'ayat of 6,236',fPhr:'repeated phrases',fSur:'surahs',fJuz:'juzuk',openGraph:'Open the surah graph',
- lNote:'Preview. Phrase and topic data: <a href="https://qul.tarteel.ai/resources/mutashabihat/mutashabihat-ul-quran">QUL</a> (mutashabihat licence not yet confirmed by Tarteel; the export is partial). Arabic text and juzuk boundaries: Quran.com. Word positions were checked against the Arabic text; a handful of source errors were corrected. Root meanings: Quran.com word-by-word English.',
+ lNote:'Preview. Phrase and topic data: <a href="https://qul.tarteel.ai/resources/mutashabihat/mutashabihat-ul-quran">QUL</a> (mutashabihat licence not yet confirmed by Tarteel; the export is partial). Arabic text and juzuk boundaries: Quran.com. Word positions were checked against the Arabic text; a handful of source errors were corrected. English translation: Saheeh International, via Quran.com. Root meanings: Quran.com word-by-word English.',
  grp:'Topic group',grpAll:'All topic groups',grpAllOf:'All of {b} ({n})',topic:'Topic',topicPh:'All topics, e.g. Moses',topicPhIn:'Any topic in {g}',topicClr:'Clear topic',topicBrowse:'Browse topics',
  goTo:'Go to ayah',loading:'Loading the list…',juzuk:'Juzuk {j}',alsoIn:'also in',juzEmpty:'No ayat in this juzuk match the filters.',
  hidden:'{k} is hidden by the current filters.',notIn:'{k} is not in the list with the current filters.',
  tDlgT:'Browse topics',tSearch:'Search topics',tSearchPh:'e.g. prayer, Moses, rain',nTopics:'{n} topics',useGrp:'Use whole group',useAll:'Use all of {b}',tNone:'No topic matches that search.',
  rNote:'Each root shows how many of the listed ayat contain a word built from it, and its most common English meanings in the Quran.com word-by-word translation.',
  // graph page
- gTitle:'Surah connection graph',gH1:'Surah connection graph',gSub:'Two surahs are linked when they share a repeated phrase. Thicker links share more.',
- showLinks:'Show links with',w1:'1+ shared phrase',w2:'2+ shared phrases',w3:'3+ shared phrases',w5:'5+ shared phrases',w10:'10+ shared phrases',
- findSurah:'Find surah',findPh:'Yusuf or 12',back:'Back to the list',
- gRNote:'Each root shows how many mutashabihat ayat contain a word built from it, and its most common English meanings in the Quran.com word-by-word translation.',
- rInfo:'Only ayat containing this root: {a} ayat in {s} surahs, {l} links. Surahs with no link at this setting float on their own.',
+ gTitle:'Surah connection graph',gH1:'Surah connection graph',gSub:'Two surahs are linked when they share a repeated phrase. Thicker links share more. The graph follows the filters set on the list page.',
+ findSurah:'Find surah',findPh:'Yusuf or 12',back:'Change filters on the list',
  Makki:'Makki',Madani:'Madani',gCount:'{s} surahs, {l} links',
  gHelp:'Hover a surah to see its neighbours. Click one to list the surahs it shares phrases with, then pick a link to read the shared phrases. Drag to move, scroll or pinch to zoom. Circle size is the number of mutashabihat ayat in the surah.',
+ gMin:'With no filter set, only surahs sharing 3 or more phrases are linked.',
  gPartial:'From the partial QUL export, so some links are missing.',
  gNode:'{n} mutashabihat ayat, linked to {m} surahs.',gPair:'{a} and {b}: {n} shared phrases',gPair1:'{a} and {b}: 1 shared phrase',elsewhere:'+{n} elsewhere',noSurah:'No linked surah matches "{v}".',
- allAyat:'Also show ayat with no repeated phrase',allOff:'Choose a topic or root word to use this',
- np:'No repeated phrase for this ayah in the QUL data.',npSet:'Its repeated phrases are hidden by the "Phrase appears in" setting.',
+ allAyat:'Also show ayat with no repeated phrase',allOff:'Choose a topic or root word to use this. A phrase search always covers the whole Quran.',
+ jzJ:'Juzuk',jzN:'No. of ayat',jzNq:'No. of ayat it appears in',
  tRoot:'Words from the root {r} ({g}) are outlined in gold.',
- fInfo:'Only ayat matching {f}: {a} mutashabihat ayat in {s} surahs, {l} links. Surahs with no link at this setting float on their own.'
+ phrase:'Phrase',phrasePh:'e.g. وجوه يومئذ',phraseClr:'Clear phrase',
+ qFound:'“{q}” is in {n} of the Quran, outlined in gold.',qNone:'“{q}” was not found in the Quran. Check the spelling, or try fewer words.',qPart:'Try the shorter “{q}” ({n})',qArabic:'Type the phrase in Arabic letters.',
+ gqFound:'“{q}” is in {n} of the Quran. The surahs that contain it are linked.',gqWith:'{n} left after filtering by {f}.',gqHelp:'Click a surah to read its ayat with this phrase. The number is how many ayat it has.',gqAlso:'Also in:',
+ xLoading:'Loading the rest of the Quran text…',xFail:'Could not load the rest of the Quran text. Check your connection, then choose the filter again.',
+ fInfo:'Only ayat matching {f}: {a} mutashabihat ayat in {s} surahs, {l} links. Surahs with no link float on their own.'
 }};
 let L='en';
 const hooks=[];
